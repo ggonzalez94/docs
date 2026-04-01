@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "OpenAPI Plant Store",
-    "description": "A sample API that uses a plant store as an example to demonstrate features in the OpenAPI specification",
+    "title": "Taiko Agent IPFS Storage API",
+    "description": "IPFS storage for AI agents. No API keys, no accounts. Pay-per-request with x402/USDC.",
     "license": {
       "name": "MIT"
     },
@@ -10,63 +10,33 @@
   },
   "servers": [
     {
-      "url": "http://sandbox.mintlify.com"
-    }
-  ],
-  "security": [
-    {
-      "bearerAuth": []
+      "url": "https://agent-ipfs.taiko.xyz"
     }
   ],
   "paths": {
-    "/plants": {
-      "get": {
-        "description": "Returns all plants from the system that the user has access to",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "description": "The maximum number of results to return",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Plant response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Plant"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/upload": {
       "post": {
-        "description": "Creates a new plant in the store",
+        "summary": "Upload File",
+        "description": "Store a file on IPFS and receive a content-addressed CID",
         "requestBody": {
-          "description": "Plant to add to the store",
+          "description": "File to upload",
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/NewPlant"
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "The file to upload"
+                  },
+                  "pin": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Whether to pin the file for long-term storage"
+                  }
+                },
+                "required": ["file"]
               }
             }
           },
@@ -74,17 +44,60 @@
         },
         "responses": {
           "200": {
-            "description": "plant response",
+            "description": "File uploaded successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Plant"
+                  "$ref": "#/components/schemas/UploadResponse"
                 }
               }
             }
           },
           "400": {
-            "description": "unexpected error",
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required (handled by x402)"
+          }
+        }
+      }
+    },
+    "/get/{cid}": {
+      "get": {
+        "summary": "Get File",
+        "description": "Retrieve a file from IPFS by its CID",
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "description": "IPFS Content Identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File content",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "File not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -96,28 +109,34 @@
         }
       }
     },
-    "/plants/{id}": {
+    "/unpin/{cid}": {
       "delete": {
-        "description": "Deletes a single plant based on the ID supplied",
+        "summary": "Unpin File",
+        "description": "Remove a file from pinned storage",
         "parameters": [
           {
-            "name": "id",
+            "name": "cid",
             "in": "path",
-            "description": "ID of plant to delete",
+            "description": "IPFS Content Identifier of file to unpin",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string"
             }
           }
         ],
         "responses": {
-          "204": {
-            "description": "Plant deleted",
-            "content": {}
+          "200": {
+            "description": "File unpinned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnpinResponse"
+                }
+              }
+            }
           },
-          "400": {
-            "description": "unexpected error",
+          "404": {
+            "description": "File not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -125,28 +144,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    }
-  },
-  "webhooks": {
-    "/plant/webhook": {
-      "post": {
-        "description": "Information about a new plant added to the store",
-        "requestBody": {
-          "description": "Plant added to the store",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewPlant"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Return a 200 status to indicate that the data was received successfully"
           }
         }
       }
@@ -154,63 +151,51 @@
   },
   "components": {
     "schemas": {
-      "Plant": {
-        "required": [
-          "name"
-        ],
+      "UploadResponse": {
         "type": "object",
+        "required": ["cid", "url"],
         "properties": {
-          "name": {
-            "description": "The name of the plant",
-            "type": "string"
+          "cid": {
+            "type": "string",
+            "description": "IPFS Content Identifier"
           },
-          "tag": {
-            "description": "Tag to specify the type",
-            "type": "string"
+          "url": {
+            "type": "string",
+            "description": "Public IPFS gateway URL"
+          },
+          "size": {
+            "type": "integer",
+            "description": "File size in bytes"
           }
         }
       },
-      "NewPlant": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Plant"
+      "UnpinResponse": {
+        "type": "object",
+        "required": ["cid", "unpinned"],
+        "properties": {
+          "cid": {
+            "type": "string",
+            "description": "IPFS Content Identifier"
           },
-          {
-            "required": [
-              "id"
-            ],
-            "type": "object",
-            "properties": {
-              "id": {
-                "description": "Identification number of the plant",
-                "type": "integer",
-                "format": "int64"
-              }
-            }
+          "unpinned": {
+            "type": "boolean",
+            "description": "Whether the file was unpinned"
           }
-        ]
+        }
       },
       "Error": {
-        "required": [
-          "error",
-          "message"
-        ],
         "type": "object",
+        "required": ["error"],
         "properties": {
           "error": {
-            "type": "integer",
-            "format": "int32"
+            "type": "string",
+            "description": "Error message"
           },
-          "message": {
-            "type": "string"
+          "code": {
+            "type": "integer",
+            "description": "Error code"
           }
         }
-      }
-    },
-    "securitySchemes": {
-      "bearerAuth": {
-        "type": "http",
-        "scheme": "bearer"
       }
     }
   }

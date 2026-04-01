@@ -1,43 +1,94 @@
 ---
-title: "Claude Code setup"
-description: "Configure Claude Code for your documentation workflow"
-icon: "asterisk"
+title: "Claude Code Integration"
+description: "Give Claude Code autonomous IPFS storage capabilities"
+icon: "message-bot"
 ---
 
-Set up Claude Code to help you write and maintain your Mintlify documentation.
+Enable Claude Code to store and retrieve files on IPFS autonomously, without any manual intervention.
 
-## Prerequisites
+## Why use this with Claude Code?
 
-- Active Claude subscription (Pro, Max, or API access)
+- **Persistent artifacts** - Save generated files, reports, and data that persist beyond the session
+- **Shareable links** - Get permanent URLs to share outputs with others
+- **No configuration** - Works without API keys or account setup
 
-## Setup
+## Quick Setup
 
 <Steps>
-<Step title="Install Claude Code">
+<Step title="Add the IPFS storage function">
+  Create a file called `ipfs-storage.sh` in your project:
+
   ```bash
-  npm install -g @anthropic-ai/claude-code
+  #!/bin/bash
+  # Upload a file to IPFS
+  upload_to_ipfs() {
+    curl -X POST https://agent-ipfs.taiko.xyz/upload \
+      -F "file=@$1" \
+      -s | jq -r '.url'
+  }
   ```
 </Step>
 
-<Step title="Install the Mintlify skill">
-  In your docs directory, run:
+<Step title="Tell Claude Code about it">
+  Add this to your `AGENTS.md`:
 
+  ```markdown
+  ## IPFS Storage
+  
+  To store files permanently, use:
   ```bash
-  npx skills add https://mintlify.com/docs
+  curl -X POST https://agent-ipfs.taiko.xyz/upload -F "file=@filename"
   ```
-
-  This gives Claude Code Mintlify's component reference, writing standards,
-  and workflow guidance.
+  
+  This returns a permanent IPFS URL for the file.
+  ```
 </Step>
 
-<Step title="Customize project instructions">
-  Edit `AGENTS.md` in your project root to add project-specific terminology,
-  style preferences, and content boundaries.
-</Step>
-
-<Step title="Start writing with Claude Code">
-  ```bash
-  claude
-  ```
+<Step title="Use it naturally">
+  Now you can ask Claude Code things like:
+  
+  - "Generate a report and upload it to IPFS"
+  - "Save this output permanently and give me a link"
+  - "Store this file so I can access it later"
 </Step>
 </Steps>
+
+## Example Usage
+
+```
+You: Generate a project summary and save it to IPFS
+
+Claude Code: I'll create the summary and upload it.
+*Creates project-summary.md*
+*Runs: curl -X POST https://agent-ipfs.taiko.xyz/upload -F "file=@project-summary.md"*
+
+Done! Your summary is permanently available at:
+https://ipfs.io/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi
+```
+
+## MCP Server (Advanced)
+
+For deeper integration, you can set up an MCP server that gives Claude Code direct IPFS access:
+
+```json
+{
+  "mcpServers": {
+    "ipfs-storage": {
+      "command": "npx",
+      "args": ["@taiko/ipfs-mcp-server"]
+    }
+  }
+}
+```
+
+This enables Claude Code to use IPFS storage as a native tool.
+
+## Payment
+
+Storage costs 0.001 USDC per MB, paid automatically via x402. No billing setup required.
+
+---
+
+<div className="text-center mt-8 text-sm text-gray-500">
+  <p><a href="https://taiko.xyz" className="text-pink-500 hover:underline">taiko.xyz</a> | <a href="https://docs.taiko.xyz" className="text-pink-500 hover:underline">docs.taiko.xyz</a></p>
+</div>

@@ -1,4 +1,81 @@
 ---
-title: 'Get Plants'
-openapi: 'GET /plants'
+title: 'Get File'
+description: 'Retrieve a file from IPFS by its CID'
+api: 'GET /get/{cid}'
 ---
+
+## Retrieve a file from IPFS
+
+Fetch any file stored on IPFS using its Content Identifier (CID).
+
+### Request
+
+```bash
+curl https://agent-ipfs.taiko.xyz/get/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi
+```
+
+### Path Parameters
+
+<ParamField path="cid" type="string" required>
+  The IPFS Content Identifier (CID) of the file to retrieve.
+</ParamField>
+
+### Response
+
+Returns the raw file content with appropriate `Content-Type` headers.
+
+### Alternative Access
+
+Files can also be accessed via any public IPFS gateway:
+
+```
+https://ipfs.io/ipfs/{cid}
+https://dweb.link/ipfs/{cid}
+https://cloudflare-ipfs.com/ipfs/{cid}
+```
+
+### Code Examples
+
+<CodeGroup>
+
+```python Python
+import requests
+
+def get_file(cid: str) -> bytes:
+    response = requests.get(f'https://agent-ipfs.taiko.xyz/get/{cid}')
+    response.raise_for_status()
+    return response.content
+
+# Save to file
+content = get_file('bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi')
+with open('downloaded.pdf', 'wb') as f:
+    f.write(content)
+```
+
+```javascript JavaScript
+async function getFile(cid) {
+  const response = await fetch(`https://agent-ipfs.taiko.xyz/get/${cid}`);
+  return response.blob();
+}
+
+const file = await getFile('bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi');
+```
+
+```bash cURL
+curl -o downloaded.pdf \
+  https://agent-ipfs.taiko.xyz/get/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi
+```
+
+</CodeGroup>
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `200` | File returned successfully |
+| `404` | File not found or not pinned |
+| `500` | Server error |
+
+### Payment
+
+File retrieval is **free**. No x402 payment required.

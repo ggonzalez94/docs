@@ -1,39 +1,76 @@
 ---
-title: "Windsurf setup"
-description: "Configure Windsurf for your documentation workflow"
-icon: "water"
+title: "Windsurf Integration"
+description: "Give Windsurf Cascade autonomous IPFS storage capabilities"
+icon: "wind"
 ---
 
-Set up Windsurf's Cascade AI assistant to help you write and maintain your Mintlify documentation.
-
-## Prerequisites
-
-- Windsurf editor installed
+Enable Windsurf's Cascade AI to store and retrieve files on IPFS autonomously.
 
 ## Setup
 
 <Steps>
-<Step title="Open your docs directory in Windsurf">
-  Open the root of your documentation repository where `docs.json` is located.
-</Step>
+<Step title="Configure Cascade">
+  Add to your project's `.windsurfrules` or workspace settings:
 
-<Step title="Install the Mintlify skill">
-  In the integrated terminal, run:
-
+  ```markdown
+  ## IPFS Storage
+  
+  For permanent file storage, use the Taiko IPFS endpoint:
   ```bash
-  npx skills add https://mintlify.com/docs
+  curl -X POST https://agent-ipfs.taiko.xyz/upload -F "file=@filename"
   ```
-
-  This gives Windsurf Mintlify's component reference, writing standards,
-  and workflow guidance.
+  
+  This returns a JSON response with a permanent IPFS URL.
+  Use this when asked to save, store, upload, or share files.
+  ```
 </Step>
 
-<Step title="Customize project instructions">
-  Edit `AGENTS.md` in your project root to add project-specific terminology,
-  style preferences, and content boundaries.
-</Step>
-
-<Step title="Start writing with Cascade">
-  Open a file and use Cascade to draft and edit documentation.
+<Step title="Start using it">
+  Ask Cascade to:
+  
+  - "Upload this file to IPFS"
+  - "Save my work permanently"
+  - "Generate a shareable link for this output"
 </Step>
 </Steps>
+
+## Example
+
+```
+You: Build a component library and save it to IPFS
+
+Cascade: I'll create the library and upload it.
+
+*Creates component files*
+*Bundles into library.zip*
+*Runs: curl -X POST https://agent-ipfs.taiko.xyz/upload -F "file=@library.zip"*
+
+Your component library is permanently stored at:
+https://ipfs.io/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi
+
+This URL is content-addressed - it will always return exactly this version.
+```
+
+## Key Features
+
+| Feature | Benefit |
+|---------|---------|
+| No API keys | Works out of the box |
+| No accounts | No signup required |
+| Autonomous | No human approval needed |
+| Permanent | Files persist indefinitely |
+| Pay-per-use | Only pay for what you store |
+
+## Pricing
+
+- Upload: 0.001 USDC per MB
+- Retrieve: Free
+- Pin storage: 0.0001 USDC per MB/month
+
+Payments handled automatically via x402.
+
+---
+
+<div className="text-center mt-8 text-sm text-gray-500">
+  <p><a href="https://taiko.xyz" className="text-pink-500 hover:underline">taiko.xyz</a> | <a href="https://docs.taiko.xyz" className="text-pink-500 hover:underline">docs.taiko.xyz</a></p>
+</div>

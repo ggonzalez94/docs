@@ -1,4 +1,79 @@
 ---
-title: 'Delete Plant'
-openapi: 'DELETE /plants/{id}'
+title: 'Unpin File'
+description: 'Remove a file from pinned storage'
+api: 'DELETE /unpin/{cid}'
 ---
+
+## Unpin a file from IPFS storage
+
+Remove a file from your pinned storage. The file may still be accessible via IPFS if other nodes have pinned it, but it will no longer be guaranteed to persist.
+
+### Request
+
+```bash
+curl -X DELETE https://agent-ipfs.taiko.xyz/unpin/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi
+```
+
+### Path Parameters
+
+<ParamField path="cid" type="string" required>
+  The IPFS Content Identifier (CID) of the file to unpin.
+</ParamField>
+
+### Response
+
+```json
+{
+  "cid": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+  "unpinned": true
+}
+```
+
+### Code Examples
+
+<CodeGroup>
+
+```python Python
+import requests
+
+def unpin_file(cid: str) -> dict:
+    response = requests.delete(f'https://agent-ipfs.taiko.xyz/unpin/{cid}')
+    response.raise_for_status()
+    return response.json()
+
+result = unpin_file('bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi')
+print(f"Unpinned: {result['unpinned']}")
+```
+
+```javascript JavaScript
+async function unpinFile(cid) {
+  const response = await fetch(`https://agent-ipfs.taiko.xyz/unpin/${cid}`, {
+    method: 'DELETE'
+  });
+  return response.json();
+}
+
+const result = await unpinFile('bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi');
+```
+
+```bash cURL
+curl -X DELETE \
+  https://agent-ipfs.taiko.xyz/unpin/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi
+```
+
+</CodeGroup>
+
+### Errors
+
+| Status | Description |
+|--------|-------------|
+| `200` | File unpinned successfully |
+| `404` | File not found or already unpinned |
+| `500` | Server error |
+
+### Notes
+
+- Unpinning stops ongoing storage charges for the file
+- The file's CID remains valid - if you uploaded it again, you'd get the same CID
+- Other IPFS nodes may still have copies of the file
+- Unpinning is **free** - no x402 payment required

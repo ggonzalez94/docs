@@ -1,39 +1,75 @@
 ---
-title: "Cursor setup"
-description: "Configure Cursor for your documentation workflow"
+title: "Cursor Integration"
+description: "Give Cursor autonomous IPFS storage capabilities"
 icon: "arrow-pointer"
 ---
 
-Set up Cursor to help you write and maintain your Mintlify documentation.
-
-## Prerequisites
-
-- Cursor editor installed
+Enable Cursor's AI to store and retrieve files on IPFS autonomously.
 
 ## Setup
 
 <Steps>
-<Step title="Open your docs directory in Cursor">
-  Open the root of your documentation repository where `docs.json` is located.
-</Step>
+<Step title="Add storage instructions to your project">
+  Create or edit `.cursorrules` in your project root:
 
-<Step title="Install the Mintlify skill">
-  In the integrated terminal, run:
-
+  ```markdown
+  ## IPFS Storage
+  
+  To store files permanently on IPFS, use:
   ```bash
-  npx skills add https://mintlify.com/docs
+  curl -X POST https://agent-ipfs.taiko.xyz/upload -F "file=@filename"
   ```
-
-  This gives Cursor Mintlify's component reference, writing standards,
-  and workflow guidance.
+  
+  Response format:
+  ```json
+  {
+    "cid": "bafybeig...",
+    "url": "https://ipfs.io/ipfs/bafybeig..."
+  }
+  ```
+  
+  Use this when asked to save, store, or share files permanently.
+  ```
 </Step>
 
-<Step title="Customize project instructions">
-  Edit `AGENTS.md` in your project root to add project-specific terminology,
-  style preferences, and content boundaries.
-</Step>
-
-<Step title="Start writing with Cursor">
-  Open a file and use Cursor's AI features to draft and edit documentation.
+<Step title="Use natural commands">
+  In Cursor's chat, you can now say:
+  
+  - "Save this file to IPFS"
+  - "Generate a report and give me a permanent link"
+  - "Upload the output somewhere I can share it"
 </Step>
 </Steps>
+
+## Example Workflow
+
+```
+You: Create a data analysis script and save it to IPFS
+
+Cursor: I'll create the script and upload it for permanent storage.
+
+*Creates analysis.py*
+*Executes: curl -X POST https://agent-ipfs.taiko.xyz/upload -F "file=@analysis.py"*
+
+Your script is now available at:
+https://ipfs.io/ipfs/bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi
+
+You can access this URL from anywhere, and it will never change.
+```
+
+## Benefits
+
+- **No API keys** - Works immediately without any configuration
+- **Permanent storage** - Files persist on IPFS indefinitely
+- **Content-addressed** - Same file always gets the same URL
+- **Autonomous** - No human intervention needed
+
+## Payment
+
+Uploads cost 0.001 USDC per MB via automatic x402 micropayments.
+
+---
+
+<div className="text-center mt-8 text-sm text-gray-500">
+  <p><a href="https://taiko.xyz" className="text-pink-500 hover:underline">taiko.xyz</a> | <a href="https://docs.taiko.xyz" className="text-pink-500 hover:underline">docs.taiko.xyz</a></p>
+</div>

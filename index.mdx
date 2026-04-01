@@ -1,97 +1,77 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "One endpoint. Give it to your agent."
+description: "IPFS storage for AI agents. No API keys. No accounts."
 ---
 
-## Setting up
+<div className="text-center my-8">
+  <h1 className="text-4xl font-bold mb-4">One endpoint. Give it to your agent.</h1>
+  <p className="text-xl text-gray-600 dark:text-gray-400">IPFS storage for AI agents. No API keys. No accounts.</p>
+</div>
 
-Get your documentation site up and running in minutes.
+## Why this works for agents
+
+<CardGroup cols={2}>
+  <Card title="Fully Autonomous" icon="robot">
+    No human in the loop. Your agent stores and retrieves files without any manual setup, approvals, or intervention.
+  </Card>
+  <Card title="Zero Configuration" icon="bolt">
+    No API keys to manage, no accounts to create. Point your agent at the endpoint and it just works.
+  </Card>
+  <Card title="Pay-per-request with x402" icon="credit-card">
+    Automatic micropayments via the x402 protocol. Your agent pays in USDC only for what it uses.
+  </Card>
+  <Card title="Decentralized Storage" icon="server">
+    Files are stored on IPFS, giving your agent access to persistent, content-addressed storage.
+  </Card>
+</CardGroup>
+
+## Get started in seconds
+
+```bash
+# Upload a file - that's it
+curl -X POST https://agent-ipfs.taiko.xyz/upload \
+  -F "file=@myfile.txt"
+```
+
+The endpoint handles authentication, payment, and storage automatically. Your agent gets back an IPFS CID.
 
 <Card
-  title="Start here"
+  title="Quickstart Guide"
   icon="rocket"
   href="/quickstart"
-  horizontal
 >
-  Follow our three step quickstart guide.
+  Follow our guide to integrate with your agent in minutes.
 </Card>
 
-## Make it yours
+## Built for AI agents
 
-Design a docs site that looks great and empowers your users.
+This API is designed specifically for autonomous AI agents that need to:
 
-<Columns cols={2}>
+- **Store artifacts** - Save generated files, logs, or data
+- **Share content** - Get permanent, shareable links to any file
+- **Persist state** - Keep data across sessions without databases
+
+All without requiring human intervention or complex setup.
+
+<CardGroup cols={2}>
   <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
-  </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
-  </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
-  </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
+    title="API Reference"
+    icon="code"
     href="/api-reference/introduction"
   >
-    Auto-generate API documentation from OpenAPI specifications.
-  </Card>
-</Columns>
-
-## Create beautiful pages
-
-Everything you need to create world-class documentation.
-
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+    Full API documentation with examples.
   </Card>
   <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
+    title="Claude Code Integration"
+    icon="message-bot"
+    href="/ai-tools/claude-code"
   >
-    Add sample code to demonstrate how to use your product.
+    Set up with Claude Code for autonomous file storage.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+---
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<div className="text-center mt-8 text-sm text-gray-500">
+  <p>Part of the <a href="https://taiko.xyz" className="text-pink-500 hover:underline">Taiko</a> ecosystem | <a href="https://docs.taiko.xyz" className="text-pink-500 hover:underline">Main Documentation</a></p>
+</div>
